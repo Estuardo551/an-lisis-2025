@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Café</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-10">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Sistema de Gestión de Café Aroma</h1>
+        
+        <!-- Alerta de stock bajo -->
+        <div id="stock-alert" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-md" role="alert">
+            <p class="font-bold">¡Alerta de Stock Bajo!</p>
+            <p id="alert-message">Se necesita generar una orden de compra.</p>
+        </div>
+
+        <!-- Formulario de Registro de Granos -->
+        <div class="bg-gray-50 p-6 rounded-xl mb-8">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Registro de Granos Verdes</h2>
+            <form id="green-bean-form" class="space-y-4">
+                <div>
+                    <label for="origin" class="block text-sm font-medium text-gray-700">Origen</label>
+                    <select id="origin" name="origin" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                        <option value="">Seleccione el origen</option>
+                        <option value="Antigua">Antigua</option>
+                        <option value="Acatenango">Acatenango</option>
+                        <option value="Atitlán">Atitlán</option>
+                        <option value="Cobán">Cobán</option>
+                        <option value="Fraijanes">Fraijanes</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="type" class="block text-sm font-medium text-gray-700">Tipo de Grano</label>
+                    <select id="type" name="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                        <option value="">Seleccione el tipo</option>
+                        <option value="Arábica">Arábica</option>
+                        <option value="Robusta">Robusta</option>
+                        <option value="Blends">Blends</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-gray-700">Cantidad (lb)</label>
+                    <input type="number" id="quantity" name="quantity" required min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <div>
+                    <label for="cost" class="block text-sm font-medium text-gray-700">Costo por Lb (Q)</label>
+                    <input type="number" id="cost" name="cost" required step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                        Registrar Grano
+                    </button>
+                    <button type="button" id="update-btn" class="hidden inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out">
+                        Actualizar Grano
+                    </button>
+                    <button type="button" id="cancel-btn" class="hidden inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition duration-150 ease-in-out">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Inventario de Granos Verdes (Gráfico y Tabla) -->
+        <div class="bg-gray-50 p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Inventario Actual de Granos Verdes</h2>
+            <div class="flex justify-center my-4">
+                <div id="chart-container" class="w-full h-64">
+                    <!-- Aquí se mostraría un gráfico si se usa una librería -->
+                </div>
+            </div>
+            
+            <table class="min-w-full divide-y divide-gray-200 shadow-md rounded-lg overflow-hidden">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Origen</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Tipo</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Cantidad (lb)</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Costo por Lb</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body" class="bg-white divide-y divide-gray-200">
+                    <!-- Los datos se inyectarán aquí por JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const greenBeans = [];
+        const form = document.getElementById('green-bean-form');
+        const inventoryTableBody = document.getElementById('inventory-table-body');
+        const stockAlert = document.getElementById('stock-alert');
+        const alertMessage = document.getElementById('alert-message');
+        const updateBtn = document.getElementById('update-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        let editingIndex = -1;
+
+        // Umbrales de stock en libras
+        const STOCK_THRESHOLDS = {
+            'Arábica': 1100, // ~500 kg
+            'Robusta': 660,  // ~300 kg
+            'Blends': 440,   // ~200 kg
+        };
+
+        // Función para renderizar la tabla de inventario
+        function renderTable() {
+            inventoryTableBody.innerHTML = '';
+            greenBeans.forEach((bean, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${bean.origin}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${bean.type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${bean.quantity} lb</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Q${bean.cost}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button onclick="editBean(${index})" class="text-indigo-600 hover:text-indigo-900 mr-2 transition duration-150 ease-in-out">Editar</button>
+                        <button onclick="deleteBean(${index})" class="text-red-600 hover:text-red-900 transition duration-150 ease-in-out">Eliminar</button>
+                    </td>
+                `;
+                inventoryTableBody.appendChild(row);
+            });
+        }
+
+        // Función para verificar el stock y generar alertas
+        function checkStock() {
+            const stockSummary = greenBeans.reduce((acc, bean) => {
+                acc[bean.type] = (acc[bean.type] || 0) + parseFloat(bean.quantity);
+                return acc;
+            }, {});
+
+            let lowStockTypes = [];
+            for (const type in STOCK_THRESHOLDS) {
+                if (stockSummary[type] && stockSummary[type] < STOCK_THRESHOLDS[type]) {
+                    lowStockTypes.push(type);
+                }
+            }
+
+            if (lowStockTypes.length > 0) {
+                stockAlert.classList.remove('hidden');
+                alertMessage.textContent = `Se necesita generar una orden de compra para: ${lowStockTypes.join(', ')}.`;
+            } else {
+                stockAlert.classList.add('hidden');
+            }
+        }
+
+        // Evento para enviar el formulario (registrar/actualizar)
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const newBean = {
+                origin: document.getElementById('origin').value,
+                type: document.getElementById('type').value,
+                quantity: document.getElementById('quantity').value,
+                cost: document.getElementById('cost').value,
+            };
+
+            if (editingIndex > -1) {
+                greenBeans[editingIndex] = newBean;
+                editingIndex = -1;
+                form.reset();
+                updateBtn.classList.add('hidden');
+                cancelBtn.classList.add('hidden');
+                document.querySelector('button[type="submit"]').classList.remove('hidden');
+            } else {
+                greenBeans.push(newBean);
+                form.reset();
+            }
+
+            renderTable();
+            checkStock();
+        });
+
+        // Función para editar un grano
+        function editBean(index) {
+            const bean = greenBeans[index];
+            document.getElementById('origin').value = bean.origin;
+            document.getElementById('type').value = bean.type;
+            document.getElementById('quantity').value = bean.quantity;
+            document.getElementById('cost').value = bean.cost;
+            editingIndex = index;
+            
+            document.querySelector('button[type="submit"]').classList.add('hidden');
+            updateBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        }
+
+        // Función para cancelar la edición
+        cancelBtn.addEventListener('click', function() {
+            form.reset();
+            editingIndex = -1;
+            document.querySelector('button[type="submit"]').classList.remove('hidden');
+            updateBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+        });
+
+        // Función para eliminar un grano
+        function deleteBean(index) {
+            greenBeans.splice(index, 1);
+            renderTable();
+            checkStock();
+        }
+
+        // Cargar datos de prueba al iniciar
+        window.onload = function() {
+            greenBeans.push({ origin: 'Antigua', type: 'Arábica', quantity: '1200', cost: '80.00' });
+            greenBeans.push({ origin: 'Acatenango', type: 'Robusta', quantity: '650', cost: '50.00' });
+            greenBeans.push({ origin: 'Cobán', type: 'Blends', quantity: '300', cost: '65.00' });
+            renderTable();
+            checkStock();
+        };
+
+    </script>
+</body>
+</html>

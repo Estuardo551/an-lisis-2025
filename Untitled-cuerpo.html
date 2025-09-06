@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Café</title>
+</head>
+<body>
+    <h1>Sistema de Gestión de Café Aroma</h1>
+    
+    <!-- Este div contendrá la alerta de stock bajo -->
+    <div id="stock-alert"></div>
+
+    <!-- Este div contiene el formulario para registrar y actualizar granos -->
+    <div>
+        <h2>Registro de Granos Verdes</h2>
+        <form id="green-bean-form">
+            <div>
+                <label for="origin">Origen</label>
+                <select id="origin" name="origin" required>
+                    <option value="">Seleccione el origen</option>
+                    <option value="Antigua">Antigua</option>
+                    <option value="Acatenango">Acatenango</option>
+                    <option value="Atitlán">Atitlán</option>
+                    <option value="Cobán">Cobán</option>
+                    <option value="Fraijanes">Fraijanes</option>
+                </select>
+            </div>
+            <div>
+                <label for="type">Tipo de Grano</label>
+                <select id="type" name="type" required>
+                    <option value="">Seleccione el tipo</option>
+                    <option value="Arábica">Arábica</option>
+                    <option value="Robusta">Robusta</option>
+                    <option value="Blends">Blends</option>
+                </select>
+            </div>
+            <div>
+                <label for="quantity">Cantidad (lb)</label>
+                <input type="number" id="quantity" name="quantity" required min="1">
+            </div>
+            <div>
+                <label for="cost">Costo por Lb (Q)</label>
+                <input type="number" id="cost" name="cost" required step="0.01" min="0">
+            </div>
+            <div class="buttons">
+                <button type="submit">Registrar Grano</button>
+                <button type="button" id="update-btn" style="display: none;">Actualizar Grano</button>
+                <button type="button" id="cancel-btn" style="display: none;">Cancelar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Este div contiene la tabla de inventario -->
+    <div>
+        <h2>Inventario Actual de Granos Verdes</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Origen</th>
+                    <th>Tipo</th>
+                    <th>Cantidad (lb)</th>
+                    <th>Costo por Lb</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+                <!-- Aquí se mostrarán los datos -->
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
